@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test GPS - Escape Game</title>
+<style>
+  body{font-family:Georgia,serif;background:#f1e6cf;color:#3b2f1e;margin:0;padding:24px;text-align:center}
+  h1{font-size:1.6rem}
+  button{font-size:1.2rem;padding:16px 28px;border:0;border-radius:12px;background:#6b4a2b;color:#fff;margin:16px 0}
+  #resultat{font-size:1.1rem;line-height:1.7;margin-top:16px}
+</style>
+</head>
+<body>
+<h1>Test GPS</h1>
+<p>Page de test temporaire. Appuie sur le bouton et autorise la localisation.</p>
+<button id="bouton">Tester mon GPS</button>
+<div id="resultat"></div>
+
+<script>
+// Point de test : Équaizière (coordonnées officielles du cahier des charges)
+var CIBLE = { lat: 46.893255, lon: -1.840987 };
+
+function distance(lat1, lon1, lat2, lon2) {
+  var R = 6371000, rad = Math.PI / 180;
+  var dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+var bouton = document.getElementById("bouton");
+var resultat = document.getElementById("resultat");
+
+bouton.addEventListener("click", function () {
+  if (!navigator.geolocation) {
+    resultat.textContent = "Ce navigateur ne gère pas la géolocalisation.";
+    return;
+  }
+  resultat.textContent = "Recherche de ta position...";
+  navigator.geolocation.getCurrentPosition(
+    function (pos) {
+      var d = distance(pos.coords.latitude, pos.coords.longitude, CIBLE.lat, CIBLE.lon);
+      resultat.innerHTML =
+        "Le GPS fonctionne !<br>" +
+        "Précision : environ " + Math.round(pos.coords.accuracy) + " m<br>" +
+        "Distance jusqu'à l'Équaizière : " + Math.round(d) + " m";
+    },
+    function (err) {
+      var messages = {
+        1: "Localisation refusée. Autorise-la dans les réglages du navigateur.",
+        2: "Position indisponible. Essaie à l'extérieur.",
+        3: "Délai dépassé. Réessaie."
+      };
+      resultat.textContent = messages[err.code] || "Erreur inconnue.";
+    },
+    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+  );
+});
+</script>
+</body>
+</html>
